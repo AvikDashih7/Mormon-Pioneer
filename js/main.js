@@ -1,6 +1,59 @@
 (function () {
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------- Page Loading Screen ---------- */
+  var pageLoader = document.getElementById('pageLoader');
+  var loaderPercent = document.getElementById('loaderPercent');
+  var loaderBar = document.getElementById('loaderBar');
+  var loaderStart = performance.now();
+  var loaderFinished = false;
+  document.body.classList.add('loading');
+
+  function finishPageLoader() {
+    if (loaderFinished) return;
+    loaderFinished = true;
+    if (loaderPercent) loaderPercent.textContent = '100';
+    if (loaderBar) loaderBar.style.width = '100%';
+
+    window.setTimeout(function () {
+      if (pageLoader) {
+        pageLoader.classList.add('is-leaving');
+        pageLoader.setAttribute('aria-label', 'Mormon Pioneer Trail page loaded');
+      }
+      document.body.classList.remove('loading');
+      document.body.classList.add('ld');
+      window.setTimeout(function () {
+        if (pageLoader) pageLoader.remove();
+      }, reducedMotion ? 0 : 900);
+    }, reducedMotion ? 0 : 220);
+  }
+
+  if (pageLoader) {
+    var progress = 8;
+    var loaderTimer = window.setInterval(function () {
+      progress = Math.min(progress + Math.ceil(Math.random() * 8), 92);
+      if (loaderPercent) loaderPercent.textContent = String(progress);
+      if (loaderBar) loaderBar.style.width = progress + '%';
+    }, 120);
+
+    function completeLoaderWhenReady() {
+      window.clearInterval(loaderTimer);
+      var elapsed = performance.now() - loaderStart;
+      var minimumDisplay = reducedMotion ? 0 : 1400;
+      window.setTimeout(finishPageLoader, Math.max(0, minimumDisplay - elapsed));
+    }
+
+    if (document.readyState === 'complete') {
+      completeLoaderWhenReady();
+    } else {
+      window.addEventListener('load', completeLoaderWhenReady, { once: true });
+    }
+    window.setTimeout(finishPageLoader, 6000);
+  } else {
+    document.body.classList.remove('loading');
+  }
+  /* ---------- END Page Loading Screen ---------- */
+
   /* ---------- Smooth Scrolling (Lenis) ---------- */
   var lenis = null;
   if (window.Lenis && !reducedMotion) {

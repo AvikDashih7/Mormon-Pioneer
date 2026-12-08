@@ -23,8 +23,30 @@
     <link rel="preload" as="image" href="image/hero-bg.jpg" />
     <link rel="stylesheet" href="css/style.css" />
   </head>
+  <!-- END HEAD -->
 
   <body>
+    <!-- PAGE LOADING SCREEN -->
+    <div
+      class="page-loader"
+      id="pageLoader"
+      role="status"
+      aria-live="polite"
+      aria-label="Loading Mormon Pioneer Trail"
+    >
+      <div class="page-loader-mark" aria-hidden="true">
+        <img src="image/bnr_logo.png" alt="" />
+      </div>
+      <div class="page-loader-copy">
+        <span>Mormon Pioneer Trail</span>
+        <strong><span id="loaderPercent">0</span><small>%</small></strong>
+      </div>
+      <div class="page-loader-track" aria-hidden="true">
+        <span id="loaderBar"></span>
+      </div>
+    </div>
+    <!-- END PAGE LOADING SCREEN -->
+
     <!-- Global Scroll-Driven 3D WebGL Background -->
     <div id="bg3d" aria-hidden="true">
       <canvas id="bg3d-webgl"></canvas>
@@ -32,6 +54,7 @@
       <div id="vignette"></div>
       <div id="grain"></div>
     </div>
+    <!-- END GLOBAL 3D BACKGROUND -->
 
     <!-- Scroll-Driven Mile Progress HUD -->
     <aside class="trail-hud" id="trailHud" aria-label="Trail scroll progress">
@@ -103,6 +126,7 @@
         >
       </div>
     </aside>
+    <!-- END SCROLL-DRIVEN MILE PROGRESS HUD -->
 
     <!-- Floating Glassmorphic 3D Navigation -->
     <nav id="nav">
@@ -142,6 +166,7 @@
       <a href="#store">Store</a>
       <a class="btn" href="#contact">Contact Us</a>
     </div>
+    <!-- END FLOATING GLASSMORPHIC NAVIGATION -->
 
     <!-- SECTION 1 & 2 : 3D PORTAL HERO -> MISSION TELEMETRY -->
     <template id="heroT">
@@ -311,6 +336,7 @@
         <div class="half b" id="hb"></div>
       </div>
     </div>
+    <!-- END SECTION 1 & 2 : 3D PORTAL HERO -> MISSION TELEMETRY -->
 
     <!-- KINETIC 3D MARQUEE -->
     <div class="marquee" aria-hidden="true" id="marqueeBand">
@@ -323,6 +349,7 @@
         <span>Nauvoo to Salt Lake</span><i>&#9737;</i>
       </div>
     </div>
+    <!-- END KINETIC 3D MARQUEE -->
 
     <!-- SECTION 3 : STORY (3D Depth Swing + Scroll-Linked Type Reveal) -->
     <section
@@ -370,6 +397,7 @@
         </div>
       </div>
     </section>
+    <!-- END SECTION 3 : STORY -->
 
     <!-- SECTION 4 : MAP (3D Unfolding Expedition Table + Route Drawing) -->
     <section class="sec scroll-sec" id="map" data-scroll-sec="map">
@@ -572,6 +600,8 @@
       </div>
     </section>
 
+    <!-- END SECTION 4 : MAP -->
+
     <!-- SECTION 5 : SOCIAL (3D Fan-Out Carousel + Depth Stage) -->
     <section
       class="sec dark journey-section scroll-sec"
@@ -721,6 +751,7 @@
         <a class="btn journey-all" href="#contact">See All Social Posts</a>
       </div>
     </section>
+    <!-- END SECTION 5 : SOCIAL -->
 
     <!-- SECTION 6 : ANCESTORS (Sticky 3D Heritage Corridor) -->
     <section class="sec ancestors-section" id="ancestors" data-ancestor-section>
@@ -925,6 +956,7 @@
         >
       </div>
     </section>
+    <!-- END SECTION 6 : ANCESTORS -->
 
     <!-- SECTION 7 : FROM THE TRAIL (3D Cascading Staircase Opening) -->
     <section
@@ -1474,6 +1506,7 @@
         >
       </div>
     </section>
+    <!-- END SECTION 7 : FROM THE TRAIL -->
 
     <!-- SECTION 8 : PURPOSE (3D Converging Gate Doors) -->
     <section class="sec scroll-sec" id="purpose" data-scroll-sec="purpose">
@@ -1518,6 +1551,7 @@
         </div>
       </div>
     </section>
+    <!-- END SECTION 8 : PURPOSE -->
 
     <!-- SECTION 9 : STORE (3D Dual-Plane Depth Parallax Showcase) -->
     <section class="sec dark scroll-sec" id="store" data-scroll-sec="store">
@@ -1553,6 +1587,7 @@
         </div>
       </div>
     </section>
+    <!-- END SECTION 9 : STORE -->
 
     <!-- SECTION 10 : JOIN (3D Portal Depth Zoom) -->
     <section class="sec scroll-sec" id="join" data-scroll-sec="join">
@@ -1582,6 +1617,7 @@
         </div>
       </div>
     </section>
+    <!-- END SECTION 10 : JOIN -->
 
     <!-- FOOTER (3D Rising Horizon Deck) -->
     <footer id="contact" class="scroll-sec" data-scroll-sec="footer">
@@ -1643,11 +1679,15 @@
         </div>
       </div>
     </footer>
+    <!-- END FOOTER -->
 
+    <!-- PAGE SCRIPTS -->
     <script defer src="js/lenis.min.js"></script>
     <script defer src="js/scene3d.js"></script>
     <script defer src="js/main.js"></script>
+    <!-- END PAGE SCRIPTS -->
     <div id="root"></div>
   </body>
+  <!-- END BODY -->
 </html>
  
