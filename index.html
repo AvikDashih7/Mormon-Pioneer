@@ -6,73 +6,304 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <title>Mormon Pioneer Trail 2027</title>
+    <title>
+      Mormon Pioneer Trail 2027 — 1,440 Miles. One Fastest Known Time.
+    </title>
+    <meta
+      name="description"
+      content="Follow an ultra-endurance attempt across the historic Mormon Pioneer Trail — Nauvoo, Illinois to the Salt Lake Valley, Utah."
+    />
+    <link rel="icon" type="image/svg+xml" href="image/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Rye&family=Figtree:wght@400;600;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <link rel="preload" as="image" href="image/hero-bg.jpg" />
     <link rel="stylesheet" href="css/style.css" />
   </head>
+
   <body>
+    <!-- Global Scroll-Driven 3D WebGL Background -->
+    <div id="bg3d" aria-hidden="true">
+      <canvas id="bg3d-webgl"></canvas>
+      <canvas id="dust" data-testid="dust-canvas"></canvas>
+      <div id="vignette"></div>
+      <div id="grain"></div>
+    </div>
+
+    <!-- Scroll-Driven Mile Progress HUD -->
+    <aside class="trail-hud" id="trailHud" aria-label="Trail scroll progress">
+      <div class="hud-readout">
+        <span class="hud-kicker">ROUTE PROGRESS</span>
+        <strong class="hud-miles" id="hudMiles">0000 MI</strong>
+        <span class="hud-state" id="hudState">Nauvoo, IL</span>
+      </div>
+      <div class="hud-rail" role="navigation" aria-label="Section waypoints">
+        <div class="hud-rail-fill" id="hudRailFill"></div>
+        <a
+          class="hud-dot is-active"
+          href="#split"
+          data-hud-sec="split"
+          data-hud-label="Start"
+          ><span>Start</span></a
+        >
+        <a
+          class="hud-dot"
+          href="#story"
+          data-hud-sec="story"
+          data-hud-label="Story"
+          ><span>Story</span></a
+        >
+        <a class="hud-dot" href="#map" data-hud-sec="map" data-hud-label="Map"
+          ><span>Map</span></a
+        >
+        <a
+          class="hud-dot"
+          href="#social"
+          data-hud-sec="social"
+          data-hud-label="Trail Life"
+          ><span>Social</span></a
+        >
+        <a
+          class="hud-dot"
+          href="#ancestors"
+          data-hud-sec="ancestors"
+          data-hud-label="Ancestors"
+          ><span>Lineage</span></a
+        >
+        <a
+          class="hud-dot"
+          href="#news"
+          data-hud-sec="news"
+          data-hud-label="Diary"
+          ><span>Diary</span></a
+        >
+        <a
+          class="hud-dot"
+          href="#purpose"
+          data-hud-sec="purpose"
+          data-hud-label="Purpose"
+          ><span>Cause</span></a
+        >
+        <a
+          class="hud-dot"
+          href="#store"
+          data-hud-sec="store"
+          data-hud-label="Gear"
+          ><span>Store</span></a
+        >
+        <a
+          class="hud-dot"
+          href="#join"
+          data-hud-sec="join"
+          data-hud-label="Join"
+          ><span>Join</span></a
+        >
+      </div>
+    </aside>
+
+    <!-- Floating Glassmorphic 3D Navigation -->
     <nav id="nav">
-      <div class="g">
-        <a href="#">About</a><a href="#tracker">Live Tracker</a
-        ><a href="#">Resource</a><a href="#schedule">Schedule</a
-        ><a href="#">My Ancestors</a>
+      <div class="g nav-left">
+        <a href="#story">About</a>
+        <a href="#map">Live Tracker</a>
+        <a href="#news">Resources</a>
+        <a href="#ancestors">My Ancestors</a>
       </div>
-      <div class="logo">
-        <div><img src="./image/bnr_logo.png" alt="banner logo" /></div>
-      </div>
-      <div class="g">
-        <a href="#charities">Charities</a><a href="#">Store</a
-        ><span class="soc"></span><span class="soc"></span
-        ><a class="btn" href="#contact">Contact Us</a>
+      <a class="logo" href="#split" aria-label="Mormon Pioneer Trail Home">
+        <img src="image/bnr_logo.png" alt="Mormon Pioneer Trail logo" />
+      </a>
+      <div class="g nav-right">
+        <a href="#purpose">Charities</a>
+        <a href="#store">Store</a>
+        <a class="btn nav-cta" href="#contact">Contact Us</a>
+        <button
+          class="nav-burger"
+          type="button"
+          id="navBurger"
+          aria-expanded="false"
+          aria-controls="mobileDrawer"
+          aria-label="Toggle navigation menu"
+        >
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </nav>
 
+    <div class="mobile-drawer" id="mobileDrawer" hidden>
+      <a href="#story">About</a>
+      <a href="#map">Live Tracker</a>
+      <a href="#social">Life Along the Trail</a>
+      <a href="#ancestors">My Ancestors</a>
+      <a href="#news">Resources</a>
+      <a href="#purpose">Charities</a>
+      <a href="#store">Store</a>
+      <a class="btn" href="#contact">Contact Us</a>
+    </div>
+
+    <!-- SECTION 1 & 2 : 3D PORTAL HERO -> MISSION TELEMETRY -->
     <template id="heroT">
       <div class="hero">
-        <div class="ph"></div>
-        <div class="fade"></div>
+        <div class="hero-photo"></div>
+        <div class="hero-scrim"></div>
         <div class="wm">Mormon Pioneer</div>
         <div class="tx tilt">
-          <h1>1,440 Miles. 5 States.<br />One Fastest Known Time.</h1>
+          <div class="hero-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            2027 EXPEDITION &middot; NAUVOO TO SALT LAKE
+          </div>
+          <h1 aria-label="1,440 Miles. 5 States. One Fastest Known Time.">
+            <span class="ln"><span class="li">1,440 Miles.</span></span>
+            <span class="ln"><span class="li">5 States.</span></span>
+            <span class="ln"
+              ><span class="li">One Fastest Known Time.</span></span
+            >
+          </h1>
           <p>
             Follow an ultra-endurance attempt across the historic Mormon Pioneer
-            Trail—from Nauvoo, Illinois, to the Salt Lake Valley of Utah.
+            Trail — from Nauvoo, Illinois, to the Salt Lake Valley of Utah.
           </p>
           <div class="bt">
-            <a class="btn" href="#tracker">Follow the Journey</a
-            ><a class="btn k" href="#contact">Run With Me</a>
+            <a class="btn" href="#map" data-testid="follow-journey-btn"
+              >Follow the Journey</a
+            >
+            <a class="btn k" href="#contact" data-testid="run-with-me-btn"
+              >Run With Me</a
+            >
           </div>
+        </div>
+        <div class="hero-scroll-hint" aria-hidden="true">
+          <span>Scroll to enter the 3D trail</span>
+          <i></i>
         </div>
       </div>
     </template>
 
     <div id="split">
       <div id="stage">
-        <section id="mission">
-          <span class="pill">Our Journey</span>
-          <h2>The Mission at a Glance</h2>
-          <p>
-            A historic trail, an extraordinary challenge, and a mission to honor
-            those who came before.
-          </p>
-          <div class="stats">
-            <div class="stat" style="--d: 0s">
-              <b data-n="847">0</b><span>Miles Run</span>
+        <section id="mission" aria-label="The Mission at a Glance">
+          <div class="mission-shell">
+            <span class="pill">Our Journey &middot; Live Telemetry</span>
+            <h2>The Mission at a Glance</h2>
+            <p class="mission-lead">
+              A historic trail, an extraordinary challenge, and a mission to
+              honor those who came before.
+            </p>
+
+            <!-- 3D Orbital Counter & Live Expedition Clock -->
+            <div class="mission-counter-deck" id="missionCounterDeck">
+              <div class="telemetry-orb" data-tilt>
+                <div class="orb-ring orb-ring-1" aria-hidden="true"></div>
+                <div class="orb-ring orb-ring-2" aria-hidden="true"></div>
+                <div class="orb-ring orb-ring-3" aria-hidden="true"></div>
+                <svg
+                  class="orb-progress"
+                  viewBox="0 0 180 180"
+                  aria-hidden="true"
+                >
+                  <circle class="orb-track" cx="90" cy="90" r="76" />
+                  <circle
+                    class="orb-fill"
+                    id="missionOrbFill"
+                    cx="90"
+                    cy="90"
+                    r="76"
+                  />
+                </svg>
+                <div class="orb-core">
+                  <span class="orb-kicker">TRAIL COUNTER</span>
+                  <strong class="orb-miles">
+                    <span data-n="847">0</span><small>/ 1,440 MI</small>
+                  </strong>
+                  <span
+                    class="orb-pct"
+                    data-n="58.8"
+                    data-dec="1"
+                    data-u="% COMPLETE"
+                    >0.0% COMPLETE</span
+                  >
+                </div>
+              </div>
+
+              <div class="telemetry-clock glass-panel" data-tilt>
+                <div class="clock-head">
+                  <span class="pulse-dot" aria-hidden="true"></span>
+                  <span>EXPEDITION COUNTDOWN &middot; SALT LAKE VALLEY</span>
+                </div>
+                <div class="clock-grid" aria-label="Expedition countdown timer">
+                  <div class="clock-unit">
+                    <b id="cdDays">000</b>
+                    <span>Days</span>
+                  </div>
+                  <div class="clock-unit">
+                    <b id="cdHours">00</b>
+                    <span>Hours</span>
+                  </div>
+                  <div class="clock-unit">
+                    <b id="cdMins">00</b>
+                    <span>Mins</span>
+                  </div>
+                  <div class="clock-unit is-tick">
+                    <b id="cdSecs">00</b>
+                    <span>Secs</span>
+                  </div>
+                </div>
+                <div class="clock-meta">
+                  <span>PACE: <b>54.2 MI / DAY</b></span>
+                  <span>CHECKPOINT: <b>CASPER, WY</b></span>
+                </div>
+              </div>
             </div>
-            <div class="stat" style="--d: 0.4s">
-              <b data-n="601">0</b><span>Miles To Go</span>
-            </div>
-            <div class="stat" style="--d: 0.8s">
-              <b>Casper, WY</b><span>Location</span>
-            </div>
-            <div class="stat" style="--d: 1.2s">
-              <b data-n="6212" data-c="1">0</b><span>Elevation</span>
-            </div>
-            <div class="stat" style="--d: 1.6s">
-              <b data-n="41" data-u=" F">0</b><span>Temperature</span>
+
+            <div class="stats">
+              <div
+                class="stat"
+                style="--d: 0s; --si: 0; --fill: 58.8%"
+                data-tilt
+              >
+                <span class="stat-code">01 / DIST</span>
+                <b data-n="847">0</b>
+                <span>Miles Run</span>
+                <div class="stat-bar" aria-hidden="true"><i></i></div>
+              </div>
+              <div
+                class="stat"
+                style="--d: 0.25s; --si: 1; --fill: 41.7%"
+                data-tilt
+              >
+                <span class="stat-code">02 / REM</span>
+                <b data-n="601">0</b>
+                <span>Miles To Go</span>
+                <div class="stat-bar" aria-hidden="true"><i></i></div>
+              </div>
+              <div
+                class="stat"
+                style="--d: 0.5s; --si: 2; --fill: 72%"
+                data-tilt
+              >
+                <span class="stat-code">03 / LOC</span>
+                <b>Casper, WY</b>
+                <span>Location</span>
+                <div class="stat-bar" aria-hidden="true"><i></i></div>
+              </div>
+              <div
+                class="stat"
+                style="--d: 0.75s; --si: 3; --fill: 69%"
+                data-tilt
+              >
+                <span class="stat-code">04 / ELEV</span>
+                <b data-n="6212" data-c="1">0</b>
+                <span>Elevation (ft)</span>
+                <div class="stat-bar" aria-hidden="true"><i></i></div>
+              </div>
+              <div class="stat" style="--d: 1s; --si: 4; --fill: 41%" data-tilt>
+                <span class="stat-code">05 / TEMP</span>
+                <b data-n="41" data-u="°F">0</b>
+                <span>Temperature</span>
+                <div class="stat-bar" aria-hidden="true"><i></i></div>
+              </div>
             </div>
           </div>
         </section>
@@ -81,69 +312,1341 @@
       </div>
     </div>
 
-    <section class="sec" id="tracker">
-      <h2 class="rv">Follow Every Mile</h2>
-      <p class="rv" style="--d: 0.1s">
-        Track the run live, read the story behind each stop, and join the people
-        carrying this trail forward.
-      </p>
-      <div class="grid">
-        <div class="card rv" style="--d: 0s">
-          <h3>Live Tracker</h3>
-          <p>
-            Watch the GPS dot move across five states in real time, with pace,
-            elevation and rest stops.
-          </p>
-        </div>
-        <div class="card rv" style="--d: 0.15s">
-          <h3>My Ancestors</h3>
-          <p>
-            Stories of the pioneers whose footsteps this run follows, told one
-            mile marker at a time.
-          </p>
-        </div>
-        <div class="card rv" style="--d: 0.3s">
-          <h3>Resources</h3>
-          <p>
-            Maps, gear lists and history guides for anyone who wants to walk or
-            run a section.
-          </p>
+    <!-- KINETIC 3D MARQUEE -->
+    <div class="marquee" aria-hidden="true" id="marqueeBand">
+      <div class="mq">
+        <span>1,440 Miles</span><i>&#9737;</i><span>5 States</span
+        ><i>&#9737;</i> <span>Nauvoo to Salt Lake</span><i>&#9737;</i>
+        <span>One Fastest Known Time</span><i>&#9737;</i>
+        <span>Honor the Pioneers</span><i>&#9737;</i> <span>1,440 Miles</span
+        ><i>&#9737;</i><span>5 States</span><i>&#9737;</i>
+        <span>Nauvoo to Salt Lake</span><i>&#9737;</i>
+      </div>
+    </div>
+
+    <!-- SECTION 3 : STORY (3D Depth Swing + Scroll-Linked Type Reveal) -->
+    <section
+      class="story-scroll"
+      id="story"
+      aria-label="About the Mormon Pioneer Trail"
+    >
+      <div class="story-scroll-track">
+        <div class="story-sticky">
+          <div class="story">
+            <figure class="ph3d story-photo" data-tilt>
+              <img
+                src="image/about.jpg"
+                alt="Runners pushing a handcart across the open prairie"
+                loading="lazy"
+                data-testid="story-photo"
+              />
+              <figcaption>One trail &middot; Generations apart</figcaption>
+            </figure>
+            <div class="tx3d story-copy glass-panel">
+              <span class="pill" data-story-copy>About Us</span>
+              <h2 data-story-copy>Mormon Pioneer Trail FKT</h2>
+              <p data-story-copy>
+                The Mormon Pioneer Trail spans 1,440 miles, tracing the
+                footsteps of early Latter-day Saint pioneers who journeyed west
+                in search of religious freedom. Starting in Nauvoo, Illinois,
+                and ending in Utah's Salt Lake Valley, this historic route
+                follows the faith, determination, and sacrifice of thousands of
+                pioneers who braved harsh conditions and an uncertain future.
+                Their legacy is a testament to resilience and devotion, and
+                today, retracing this trail offers a powerful connection to our
+                ancestors' enduring spirit.
+              </p>
+              <a
+                class="btn story-cta"
+                href="#contact"
+                data-testid="learn-more-btn"
+                >Learn More About Us</a
+              >
+            </div>
+          </div>
+          <div class="story-scroll-cue" aria-hidden="true">
+            Scroll to explore <span>&darr;</span>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="sec alt" id="schedule">
-      <h2 class="rv">The Route</h2>
-      <p class="rv" style="--d: 0.1s">
-        From the banks of the Mississippi to the Salt Lake Valley.
-      </p>
-      <div class="route rv" style="--d: 0.2s">
-        <div>Nauvoo IL</div>
-        <div>Council Bluffs IA</div>
-        <div>Omaha NE</div>
-        <div>Casper WY</div>
-        <div>Salt Lake UT</div>
+    <!-- SECTION 4 : MAP (3D Unfolding Expedition Table + Route Drawing) -->
+    <section class="sec scroll-sec" id="map" data-scroll-sec="map">
+      <div class="sec-stage">
+        <div class="sec-head">
+          <span class="pill">Live Tracker Preview</span>
+          <h2>Follow Every Mile</h2>
+          <p class="sec-sub">
+            Five states across the American frontier. Hover or tap any waypoint
+            as the route unfolds in 3D space.
+          </p>
+        </div>
+        <div class="map-wrap glass-panel" data-testid="route-map" data-tilt>
+          <div class="map-hud-bar">
+            <span class="map-waypoint-readout" id="mapReadout">
+              <strong>NAUVOO &rarr; SALT LAKE CITY</strong>
+              <small
+                >Scroll or replay to watch the 1,440-mile route draw across 5
+                states</small
+              >
+            </span>
+            <div class="map-hud-actions">
+              <button class="btn k map-replay" type="button" id="mapReplayBtn">
+                Replay Route
+              </button>
+              <a
+                class="btn map-action"
+                href="#contact"
+                data-testid="view-live-tracker-btn"
+                >View Live Tracker</a
+              >
+            </div>
+          </div>
+          <div class="map-art">
+            <div
+              class="map-paper-piece map-paper-left"
+              aria-hidden="true"
+            ></div>
+            <div
+              class="map-paper-piece map-paper-right"
+              aria-hidden="true"
+            ></div>
+            <img
+              class="map-bg-img"
+              src="image/trail_map.jpg"
+              alt="Historic parchment map of the Mormon Pioneer Trail from Nauvoo, Illinois to Salt Lake City, Utah"
+              loading="lazy"
+            />
+            <svg
+              viewBox="0 0 1024 365"
+              preserveAspectRatio="xMidYMid meet"
+              role="img"
+              aria-label="Animated route overlay of the Mormon Pioneer Trail from Nauvoo, Illinois to Salt Lake City, Utah"
+            >
+              <defs>
+                <linearGradient
+                  id="trailGrad"
+                  x1="100%"
+                  y1="0%"
+                  x2="0%"
+                  y2="0%"
+                >
+                  <stop offset="0%" stop-color="#ffb85c" />
+                  <stop offset="50%" stop-color="#ff6a00" />
+                  <stop offset="100%" stop-color="#ffd27d" />
+                </linearGradient>
+                <filter
+                  id="trailGlow"
+                  x="-25%"
+                  y="-25%"
+                  width="150%"
+                  height="150%"
+                >
+                  <feGaussianBlur stdDeviation="3.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <path
+                d="M777 193 L748 187 L716 193 L685 182 L675 178 L631 161 L555 210 L491 178 L460 170 L431 152 L415 141 L392 128 L343 122 L316 120 L293 123 L260 141 L240 158 L196 170 L172 174"
+                fill="none"
+                stroke="rgba(255, 122, 24, 0.22)"
+                stroke-width="4"
+                stroke-dasharray="6 6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                id="trail"
+                d="M777 193 C762 189 755 186 748 187 C734 189 726 195 716 193 C702 190 694 184 685 182 C679 180 678 179 675 178 C660 171 645 157 631 161 C605 168 578 216 555 210 C530 203 508 185 491 178 C477 172 469 173 460 170 C448 166 440 157 431 152 C424 148 420 144 415 141 C405 135 400 131 392 128 C374 121 358 122 343 122 C331 122 324 119 316 120 C306 121 301 120 293 123 C280 128 270 135 260 141 C251 147 247 153 240 158 C222 166 208 168 196 170 C186 172 179 173 172 174"
+                fill="none"
+                stroke="url(#trailGrad)"
+                stroke-width="4.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                filter="url(#trailGlow)"
+              />
+              <g
+                class="route-pins"
+                fill="#ff7a18"
+                stroke="#fff6e0"
+                stroke-width="2.5"
+              >
+                <circle
+                  data-route-stop="0.06"
+                  data-name="Nauvoo, Illinois"
+                  data-mile="Mile 0 · Trailhead"
+                  cx="777"
+                  cy="193"
+                  r="6"
+                />
+                <circle
+                  data-route-stop="0.18"
+                  data-name="Garden Grove, Iowa"
+                  data-mile="Mile 145 · Iowa Prairie"
+                  cx="716"
+                  cy="193"
+                  r="5"
+                />
+                <circle
+                  data-route-stop="0.32"
+                  data-name="Council Bluffs & Winter Quarters"
+                  data-mile="Mile 285 · Missouri River"
+                  cx="631"
+                  cy="161"
+                  r="6"
+                />
+                <circle
+                  data-route-stop="0.46"
+                  data-name="Fort Kearny, Nebraska"
+                  data-mile="Mile 472 · Platte River"
+                  cx="555"
+                  cy="210"
+                  r="5.5"
+                />
+                <circle
+                  data-route-stop="0.60"
+                  data-name="Chimney Rock & Scotts Bluff"
+                  data-mile="Mile 685 · Western Plains"
+                  cx="431"
+                  cy="152"
+                  r="5.5"
+                />
+                <circle
+                  data-route-stop="0.70"
+                  data-name="Fort Laramie, Wyoming"
+                  data-mile="Mile 760 · Frontier Outpost"
+                  cx="392"
+                  cy="128"
+                  r="5.5"
+                />
+                <circle
+                  data-route-stop="0.79"
+                  data-name="Casper, Wyoming"
+                  data-mile="Mile 847 · Live Checkpoint"
+                  cx="343"
+                  cy="122"
+                  r="6.5"
+                />
+                <circle
+                  data-route-stop="0.88"
+                  data-name="South Pass & Fort Bridger"
+                  data-mile="Mile 1,195 · Continental Divide"
+                  cx="240"
+                  cy="158"
+                  r="5.5"
+                />
+                <circle
+                  data-route-stop="1.0"
+                  data-name="Salt Lake City, Utah"
+                  data-mile="Mile 1,440 · Finish Valley"
+                  cx="172"
+                  cy="174"
+                  r="7"
+                />
+              </g>
+              <g
+                id="trailRunner"
+                class="trail-runner"
+                transform="translate(777 193)"
+                aria-hidden="true"
+              >
+                <circle
+                  class="runner-pulse"
+                  r="13"
+                  fill="rgba(255, 122, 24, 0.35)"
+                />
+                <circle
+                  r="5.5"
+                  fill="#fff8eb"
+                  stroke="#ff6a00"
+                  stroke-width="2.5"
+                />
+              </g>
+            </svg>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="sec" id="charities">
-      <h2 class="rv">Running for Charity</h2>
-      <p class="rv" style="--d: 0.1s">
-        Every mile raises funds for causes that help families and communities.
-      </p>
-      <div class="rv" style="--d: 0.2s; margin-bottom: 60px">
-        <a class="btn" href="#contact">Support the Run</a>
-      </div>
-      <h2 class="rv" id="contact">Run With Me</h2>
-      <p class="rv" style="--d: 0.1s">
-        Join for a mile, a day or a whole state.
-      </p>
-      <div class="rv" style="--d: 0.2s">
-        <a class="btn k" href="#">Contact Us</a>
+    <!-- SECTION 5 : SOCIAL (3D Fan-Out Carousel + Depth Stage) -->
+    <section
+      class="sec dark journey-section scroll-sec"
+      id="social"
+      data-journey-section
+      data-scroll-sec="social"
+    >
+      <div class="sec-stage">
+        <div class="wm-band" aria-hidden="true">Follow the Run</div>
+        <span class="pill gold">Follow The Journey</span>
+        <h2>Life Along the Trail</h2>
+        <p class="sec-sub">
+          Building the miles, capturing the landscape. Over the past year I've
+          documented the ups and downs of preparing to run the Mormon Pioneer
+          Trail.
+        </p>
+        <div class="journey-links">
+          <a
+            class="journey-link instagram"
+            href="#social"
+            aria-label="Instagram posts"
+          >
+            <span aria-hidden="true">&#9678;</span> Instagram
+          </a>
+          <a
+            class="journey-link facebook"
+            href="#social"
+            aria-label="Facebook posts"
+          >
+            <span aria-hidden="true">f</span> Facebook
+          </a>
+        </div>
+        <div class="journey-carousel" aria-label="Journey posts">
+          <button
+            class="journey-arrow journey-prev"
+            type="button"
+            aria-label="Previous post"
+          >
+            <span aria-hidden="true">&#8249;</span>
+          </button>
+          <div class="journey-stage">
+            <article
+              class="scard journey-card"
+              data-position="active"
+              aria-current="true"
+            >
+              <img
+                src="image/run_silhouette.jpg"
+                alt="Runner silhouette at dawn"
+                loading="lazy"
+              />
+              <div class="sbd">
+                <h3>The Training Begins</h3>
+                <p>
+                  Every mile is preparation for the 1,440-mile journey ahead.
+                </p>
+                <div class="journey-author">
+                  <img src="image/bnr_logo.png" alt="" loading="lazy" />
+                  <span
+                    ><b>Mormon Pioneer Trail 2027</b
+                    ><small>10 mins ago</small></span
+                  >
+                  <span class="journey-instagram" aria-label="Instagram post"
+                    >&#9678;</span
+                  >
+                </div>
+                <div class="journey-stats" aria-label="Post engagement">
+                  <span><b aria-hidden="true">&#9825;</b> 40k</span>
+                  <span><b aria-hidden="true">&#9993;</b> 456</span>
+                  <span><b aria-hidden="true">&#8635;</b> Share</span>
+                </div>
+              </div>
+            </article>
+            <article
+              class="scard journey-card"
+              data-position="next"
+              aria-current="false"
+            >
+              <img
+                src="image/run_dirt.jpg"
+                alt="Runners on a dirt road"
+                loading="lazy"
+              />
+              <div class="sbd">
+                <h3>Following Their Footsteps</h3>
+                <p>
+                  Exploring the stories, places, and people behind the historic
+                  trail.
+                </p>
+                <div class="journey-author">
+                  <img src="image/bnr_logo.png" alt="" loading="lazy" />
+                  <span
+                    ><b>Mormon Pioneer Trail 2027</b
+                    ><small>2 days ago</small></span
+                  >
+                  <span class="journey-instagram" aria-label="Instagram post"
+                    >&#9678;</span
+                  >
+                </div>
+                <div class="journey-stats" aria-label="Post engagement">
+                  <span><b aria-hidden="true">&#9825;</b> 40k</span>
+                  <span><b aria-hidden="true">&#9993;</b> 456</span>
+                  <span><b aria-hidden="true">&#8635;</b> Share</span>
+                </div>
+              </div>
+            </article>
+            <article
+              class="scard journey-card"
+              data-position="previous"
+              aria-current="false"
+            >
+              <img
+                src="image/run_mountain.jpg"
+                alt="Runner on a mountain trail"
+                loading="lazy"
+              />
+              <div class="sbd">
+                <h3>One Mile Closer</h3>
+                <p>Training today. Chasing history tomorrow.</p>
+                <div class="journey-author">
+                  <img src="image/bnr_logo.png" alt="" loading="lazy" />
+                  <span
+                    ><b>Mormon Pioneer Trail 2027</b
+                    ><small>3 days ago</small></span
+                  >
+                  <span class="journey-instagram" aria-label="Instagram post"
+                    >&#9678;</span
+                  >
+                </div>
+                <div class="journey-stats" aria-label="Post engagement">
+                  <span><b aria-hidden="true">&#9825;</b> 40k</span>
+                  <span><b aria-hidden="true">&#9993;</b> 456</span>
+                  <span><b aria-hidden="true">&#8635;</b> Share</span>
+                </div>
+              </div>
+            </article>
+          </div>
+          <button
+            class="journey-arrow journey-next"
+            type="button"
+            aria-label="Next post"
+          >
+            <span aria-hidden="true">&#8250;</span>
+          </button>
+        </div>
+        <p class="journey-status" aria-live="polite">Post 1 of 3</p>
+        <a class="btn journey-all" href="#contact">See All Social Posts</a>
       </div>
     </section>
-    <footer>© 2027 Mormon Pioneer Trail · Fastest Known Time attempt</footer>
 
-    <script src="js/main.js"></script>
+    <!-- SECTION 6 : ANCESTORS (Sticky 3D Heritage Corridor) -->
+    <section class="sec ancestors-section" id="ancestors" data-ancestor-section>
+      <div class="ancestor-pin">
+        <span class="pill">The People Who Came Before</span>
+        <h2>They Walked It. I Run It.</h2>
+        <p class="sec-sub">
+          Meet the ancestors whose courage, sacrifice, and journeys along the
+          trail continue to inspire every mile.
+        </p>
+        <div class="ancestor-timeline" aria-label="Pioneer family timeline">
+          <div class="ancestor-line" aria-hidden="true"></div>
+          <article
+            class="ancestor-stop"
+            data-side="top"
+            style="--stop-delay: 0s; --stop-position: 4%"
+          >
+            <div class="ancestor-panel">
+              <button
+                class="ancestor-flip"
+                type="button"
+                aria-expanded="false"
+                aria-label="View the story of William Dorris Hendricks"
+              >
+                <span class="ancestor-card-inner">
+                  <span class="ancestor-face ancestor-front">
+                    <span class="ancestor-year">1846–1847</span>
+                    <span class="ancestor-info">
+                      <span class="ancestor-copy">
+                        <b>William Dorris Hendricks</b>
+                        <small>Age: 16</small>
+                        <small>Company: Mormon Battalion</small>
+                      </span>
+                      <img
+                        src="image/anc2.jpg"
+                        alt="Portrait of a young pioneer"
+                        loading="lazy"
+                      />
+                    </span>
+                  </span>
+                  <span class="ancestor-face ancestor-back" aria-hidden="true">
+                    <b>William Dorris Hendricks</b>
+                    <span>Age 16 &middot; Mormon Battalion</span>
+                    <small
+                      >A life remembered among the people who came
+                      before.</small
+                    >
+                    <span class="ancestor-turn">Click to return</span>
+                  </span>
+                </span>
+              </button>
+            </div>
+            <span class="ancestor-node" aria-hidden="true"></span>
+          </article>
+          <article
+            class="ancestor-stop"
+            data-side="bottom"
+            style="--stop-delay: 0.1s; --stop-position: 27%"
+          >
+            <div class="ancestor-panel">
+              <button
+                class="ancestor-flip"
+                type="button"
+                aria-expanded="false"
+                aria-label="View the story of James Timbrell Worton"
+              >
+                <span class="ancestor-card-inner">
+                  <span class="ancestor-face ancestor-front">
+                    <span class="ancestor-year">1855</span>
+                    <span class="ancestor-info">
+                      <span class="ancestor-copy">
+                        <b>James Timbrell Worton</b>
+                        <small>Age: 34</small>
+                        <small>Company: Richard Ballantyne</small>
+                      </span>
+                      <img
+                        src="image/anc1.jpg"
+                        alt="Portrait of a pioneer ancestor"
+                        loading="lazy"
+                      />
+                    </span>
+                  </span>
+                  <span class="ancestor-face ancestor-back" aria-hidden="true">
+                    <b>James Timbrell Worton</b>
+                    <span>Age 34 &middot; Richard Ballantyne Company</span>
+                    <small
+                      >A life remembered among the people who came
+                      before.</small
+                    >
+                    <span class="ancestor-turn">Click to return</span>
+                  </span>
+                </span>
+              </button>
+            </div>
+            <span class="ancestor-node" aria-hidden="true"></span>
+          </article>
+          <article
+            class="ancestor-stop"
+            data-side="top"
+            style="--stop-delay: 0.2s; --stop-position: 50%"
+          >
+            <div class="ancestor-panel">
+              <button
+                class="ancestor-flip"
+                type="button"
+                aria-expanded="false"
+                aria-label="View the story of Mary Ann Grayson Roper"
+              >
+                <span class="ancestor-card-inner">
+                  <span class="ancestor-face ancestor-front">
+                    <span class="ancestor-year">1859</span>
+                    <span class="ancestor-info">
+                      <span class="ancestor-copy">
+                        <b>Mary Ann Grayson Roper</b>
+                        <small>Age: 34</small>
+                        <small>Company: Unidentified Company</small>
+                      </span>
+                      <img
+                        src="image/anc4.jpg"
+                        alt="Sepia portrait of a pioneer woman"
+                        loading="lazy"
+                      />
+                    </span>
+                  </span>
+                  <span class="ancestor-face ancestor-back" aria-hidden="true">
+                    <b>Mary Ann Grayson Roper</b>
+                    <span>Age 34 &middot; Unidentified Company</span>
+                    <small
+                      >A life remembered among the people who came
+                      before.</small
+                    >
+                    <span class="ancestor-turn">Click to return</span>
+                  </span>
+                </span>
+              </button>
+            </div>
+            <span class="ancestor-node" aria-hidden="true"></span>
+          </article>
+          <article
+            class="ancestor-stop"
+            data-side="bottom"
+            style="--stop-delay: 0.3s; --stop-position: 73%"
+          >
+            <div class="ancestor-panel">
+              <button
+                class="ancestor-flip"
+                type="button"
+                aria-expanded="false"
+                aria-label="View the story of Edward Trimble"
+              >
+                <span class="ancestor-card-inner">
+                  <span class="ancestor-face ancestor-front">
+                    <span class="ancestor-year">1865</span>
+                    <span class="ancestor-info">
+                      <span class="ancestor-copy">
+                        <b>Edward Trimble</b>
+                        <small>Age: 50</small>
+                        <small>Company: Henson Walker Company</small>
+                      </span>
+                      <img
+                        src="image/anc3.jpg"
+                        alt="Framed portrait of a pioneer"
+                        loading="lazy"
+                      />
+                    </span>
+                  </span>
+                  <span class="ancestor-face ancestor-back" aria-hidden="true">
+                    <b>Edward Trimble</b>
+                    <span>Age 50 &middot; Henson Walker Company</span>
+                    <small
+                      >A life remembered among the people who came
+                      before.</small
+                    >
+                    <span class="ancestor-turn">Click to return</span>
+                  </span>
+                </span>
+              </button>
+            </div>
+            <span class="ancestor-node" aria-hidden="true"></span>
+          </article>
+          <article
+            class="ancestor-stop"
+            data-side="top"
+            style="--stop-delay: 0.4s; --stop-position: 96%"
+          >
+            <div class="ancestor-panel">
+              <div class="ancestor-note">
+                <span
+                  >Their footsteps shaped the trail. Honor their journey. Run it
+                  forward.</span
+                >
+              </div>
+            </div>
+            <span class="ancestor-node" aria-hidden="true"></span>
+          </article>
+        </div>
+        <a
+          class="btn ancestor-cta"
+          href="#contact"
+          data-testid="see-all-ancestors-btn"
+          >Meet My Ancestors</a
+        >
+      </div>
+    </section>
+
+    <!-- SECTION 7 : FROM THE TRAIL (3D Cascading Staircase Opening) -->
+    <section
+      class="sec trail-section scroll-sec"
+      id="news"
+      data-scroll-sec="news"
+    >
+      <div class="sec-stage">
+        <span class="pill">From The Trail</span>
+        <h2>News From The Trail</h2>
+        <p class="trail-intro sec-sub">
+          Real stories, daily miles, unexpected moments, and reflections from
+          the trail.
+        </p>
+        <div class="trail-tabs" role="tablist" aria-label="Trail updates">
+          <button
+            class="trail-tab is-active"
+            id="trail-tab-daily"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="trail-panel-daily"
+            tabindex="0"
+            data-trail-tab="daily"
+            data-testid="tab-daily"
+          >
+            Daily Diary
+          </button>
+          <button
+            class="trail-tab"
+            id="trail-tab-journal"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="trail-panel-journal"
+            tabindex="-1"
+            data-trail-tab="journal"
+            data-testid="tab-journal"
+          >
+            Journal
+          </button>
+          <button
+            class="trail-tab"
+            id="trail-tab-blog"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="trail-panel-blog"
+            tabindex="-1"
+            data-trail-tab="blog"
+            data-testid="tab-blog"
+          >
+            Raw Blog
+          </button>
+        </div>
+
+        <div
+          class="trail-grid"
+          id="trail-panel-daily"
+          role="tabpanel"
+          aria-labelledby="trail-tab-daily"
+          data-testid="panel-daily"
+        >
+          <article class="trail-card" style="--card-i: 0">
+            <button
+              class="trail-card-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-label="Open story: Day 01, Leaving Nauvoo"
+              data-story-title="Day 01: Leaving Nauvoo"
+            >
+              <span class="trail-card-inner">
+                <span
+                  class="trail-card-face trail-card-front"
+                  aria-hidden="false"
+                >
+                  <span class="trail-card-photo">
+                    <img
+                      src="image/run_dirt.jpg"
+                      alt="Runners moving along a trail at sunset"
+                      loading="lazy"
+                    />
+                    <span class="trail-play" aria-hidden="true"></span>
+                  </span>
+                  <span class="trail-day"
+                    >Day 01 <span aria-hidden="true">&#8250;</span></span
+                  >
+                  <span class="trail-card-copy">
+                    <span class="trail-card-title">Leaving Nauvoo</span>
+                    <span class="trail-card-summary">
+                      The first miles begin where the historic journey started.
+                      A look at the trail ahead, the first steps, and the
+                      challenge that awaits.
+                    </span>
+                    <span class="trail-card-hint">Open story</span>
+                  </span>
+                </span>
+                <span
+                  class="trail-card-face trail-card-back"
+                  aria-hidden="true"
+                >
+                  <span class="trail-back-kicker"
+                    >Daily diary &middot; Day 01</span
+                  >
+                  <span class="trail-card-title">Leaving Nauvoo</span>
+                  <span class="trail-back-copy">
+                    The road begins with a first step. This entry looks at the
+                    miles ahead, the history behind the route, and the feeling
+                    of finally setting out.
+                  </span>
+                  <span class="trail-card-hint">Click to return</span>
+                </span>
+              </span>
+            </button>
+          </article>
+          <article class="trail-card" style="--card-i: 1">
+            <button
+              class="trail-card-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-label="Open story: Day 02, Finding Rhythm"
+              data-story-title="Day 02: Finding Rhythm"
+            >
+              <span class="trail-card-inner">
+                <span
+                  class="trail-card-face trail-card-front"
+                  aria-hidden="false"
+                >
+                  <span class="trail-card-photo">
+                    <img
+                      src="image/run_mountain.jpg"
+                      alt="Runner following a mountain trail"
+                      loading="lazy"
+                    />
+                    <span class="trail-play" aria-hidden="true"></span>
+                  </span>
+                  <span class="trail-day"
+                    >Day 02 <span aria-hidden="true">&#8250;</span></span
+                  >
+                  <span class="trail-card-copy">
+                    <span class="trail-card-title">Finding Rhythm</span>
+                    <span class="trail-card-summary">
+                      Settling into the daily rhythm of life on the trail while
+                      balancing distance, endurance, weather, and unexpected
+                      moments.
+                    </span>
+                    <span class="trail-card-hint">Open story</span>
+                  </span>
+                </span>
+                <span
+                  class="trail-card-face trail-card-back"
+                  aria-hidden="true"
+                >
+                  <span class="trail-back-kicker"
+                    >Daily diary &middot; Day 02</span
+                  >
+                  <span class="trail-card-title">Finding Rhythm</span>
+                  <span class="trail-back-copy">
+                    Every day asks for a new balance: keep moving, take in the
+                    landscape, and adjust to whatever the trail brings.
+                  </span>
+                  <span class="trail-card-hint">Click to return</span>
+                </span>
+              </span>
+            </button>
+          </article>
+          <article class="trail-card" style="--card-i: 2">
+            <button
+              class="trail-card-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-label="Open story: Day 03, One More Mile"
+              data-story-title="Day 03: One More Mile"
+            >
+              <span class="trail-card-inner">
+                <span
+                  class="trail-card-face trail-card-front"
+                  aria-hidden="false"
+                >
+                  <span class="trail-card-photo">
+                    <img
+                      src="image/run_golden.jpg"
+                      alt="Runner crossing a field in the evening light"
+                      loading="lazy"
+                    />
+                    <span class="trail-play" aria-hidden="true"></span>
+                  </span>
+                  <span class="trail-day"
+                    >Day 03 <span aria-hidden="true">&#8250;</span></span
+                  >
+                  <span class="trail-card-copy">
+                    <span class="trail-card-title">One More Mile</span>
+                    <span class="trail-card-summary">
+                      Every mile tells a story. Reflections from the trail,
+                      meaningful encounters, and the moments that keep the
+                      journey moving forward.
+                    </span>
+                    <span class="trail-card-hint">Open story</span>
+                  </span>
+                </span>
+                <span
+                  class="trail-card-face trail-card-back"
+                  aria-hidden="true"
+                >
+                  <span class="trail-back-kicker"
+                    >Daily diary &middot; Day 03</span
+                  >
+                  <span class="trail-card-title">One More Mile</span>
+                  <span class="trail-back-copy">
+                    A small conversation, a changing sky, or a quiet stretch of
+                    road can turn another mile into a memory worth carrying.
+                  </span>
+                  <span class="trail-card-hint">Click to return</span>
+                </span>
+              </span>
+            </button>
+          </article>
+          <article class="trail-card" style="--card-i: 3">
+            <button
+              class="trail-card-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-label="Open story: Day 04, Miles and Memories"
+              data-story-title="Day 04: Miles and Memories"
+            >
+              <span class="trail-card-inner">
+                <span
+                  class="trail-card-face trail-card-front"
+                  aria-hidden="false"
+                >
+                  <span class="trail-card-photo">
+                    <img
+                      src="image/run_edge.jpg"
+                      alt="Runner looking out over a mountain valley"
+                      loading="lazy"
+                    />
+                    <span class="trail-play" aria-hidden="true"></span>
+                    <span class="trail-photo-caption">That is 5,000</span>
+                  </span>
+                  <span class="trail-day"
+                    >Day 04 <span aria-hidden="true">&#8250;</span></span
+                  >
+                  <span class="trail-card-copy">
+                    <span class="trail-card-title">Miles &amp; Memories</span>
+                    <span class="trail-card-summary">
+                      A demanding day on the trail brings new memories, historic
+                      discoveries, and another reminder of why this journey
+                      matters.
+                    </span>
+                    <span class="trail-card-hint">Open story</span>
+                  </span>
+                </span>
+                <span
+                  class="trail-card-face trail-card-back"
+                  aria-hidden="true"
+                >
+                  <span class="trail-back-kicker"
+                    >Daily diary &middot; Day 04</span
+                  >
+                  <span class="trail-card-title">Miles &amp; Memories</span>
+                  <span class="trail-back-copy">
+                    The miles add up, but so do the moments: new places, old
+                    stories, and reasons to keep moving forward.
+                  </span>
+                  <span class="trail-card-hint">Click to return</span>
+                </span>
+              </span>
+            </button>
+          </article>
+        </div>
+
+        <div
+          class="trail-grid"
+          id="trail-panel-journal"
+          role="tabpanel"
+          aria-labelledby="trail-tab-journal"
+          data-testid="panel-journal"
+          hidden
+        >
+          <article class="trail-card" style="--card-i: 0">
+            <button
+              class="trail-card-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-label="Open story: Training Log"
+              data-story-title="Training Log"
+            >
+              <span class="trail-card-inner">
+                <span
+                  class="trail-card-face trail-card-front"
+                  aria-hidden="false"
+                >
+                  <span class="trail-card-photo">
+                    <img
+                      src="image/run_silhouette.jpg"
+                      alt="Runners silhouetted at dawn"
+                      loading="lazy"
+                    />
+                    <span class="trail-play" aria-hidden="true"></span>
+                  </span>
+                  <span class="trail-day"
+                    >Weekly <span aria-hidden="true">&#8250;</span></span
+                  >
+                  <span class="trail-card-copy">
+                    <span class="trail-card-title">Training Log</span>
+                    <span class="trail-card-summary">
+                      Volume, vert, recovery, and the daily work behind a
+                      1,440-mile attempt.
+                    </span>
+                    <span class="trail-card-hint">Open story</span>
+                  </span>
+                </span>
+                <span
+                  class="trail-card-face trail-card-back"
+                  aria-hidden="true"
+                >
+                  <span class="trail-back-kicker"
+                    >Trail journal &middot; Weekly</span
+                  >
+                  <span class="trail-card-title">Training Log</span>
+                  <span class="trail-back-copy">
+                    A field note on building endurance, finding recovery, and
+                    showing up for the next mile.
+                  </span>
+                  <span class="trail-card-hint">Click to return</span>
+                </span>
+              </span>
+            </button>
+          </article>
+          <article class="trail-card" style="--card-i: 1">
+            <button
+              class="trail-card-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-label="Open story: Gear Notes"
+              data-story-title="Gear Notes"
+            >
+              <span class="trail-card-inner">
+                <span
+                  class="trail-card-face trail-card-front"
+                  aria-hidden="false"
+                >
+                  <span class="trail-card-photo">
+                    <img
+                      src="image/run_dirt.jpg"
+                      alt="Runners crossing open trail"
+                      loading="lazy"
+                    />
+                    <span class="trail-play" aria-hidden="true"></span>
+                  </span>
+                  <span class="trail-day"
+                    >Weekly <span aria-hidden="true">&#8250;</span></span
+                  >
+                  <span class="trail-card-copy">
+                    <span class="trail-card-title">Gear Notes</span>
+                    <span class="trail-card-summary">
+                      What goes in the vest, what earns its place, and what gets
+                      left behind.
+                    </span>
+                    <span class="trail-card-hint">Open story</span>
+                  </span>
+                </span>
+                <span
+                  class="trail-card-face trail-card-back"
+                  aria-hidden="true"
+                >
+                  <span class="trail-back-kicker"
+                    >Trail journal &middot; Weekly</span
+                  >
+                  <span class="trail-card-title">Gear Notes</span>
+                  <span class="trail-back-copy">
+                    Small choices matter over long distances. These are the
+                    practical notes from testing kit on the move.
+                  </span>
+                  <span class="trail-card-hint">Click to return</span>
+                </span>
+              </span>
+            </button>
+          </article>
+          <article class="trail-card" style="--card-i: 2">
+            <button
+              class="trail-card-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-label="Open story: Route Recon"
+              data-story-title="Route Recon"
+            >
+              <span class="trail-card-inner">
+                <span
+                  class="trail-card-face trail-card-front"
+                  aria-hidden="false"
+                >
+                  <span class="trail-card-photo">
+                    <img
+                      src="image/run_mountain.jpg"
+                      alt="Runner scouting a mountain route"
+                      loading="lazy"
+                    />
+                    <span class="trail-play" aria-hidden="true"></span>
+                  </span>
+                  <span class="trail-day"
+                    >Weekly <span aria-hidden="true">&#8250;</span></span
+                  >
+                  <span class="trail-card-copy">
+                    <span class="trail-card-title">Route Recon</span>
+                    <span class="trail-card-summary">
+                      A closer look at trail crossings, resupplies, and the
+                      places along the way.
+                    </span>
+                    <span class="trail-card-hint">Open story</span>
+                  </span>
+                </span>
+                <span
+                  class="trail-card-face trail-card-back"
+                  aria-hidden="true"
+                >
+                  <span class="trail-back-kicker"
+                    >Trail journal &middot; Weekly</span
+                  >
+                  <span class="trail-card-title">Route Recon</span>
+                  <span class="trail-back-copy">
+                    Preparation means studying the route before the next turn:
+                    where to refill, where to rest, and what lies ahead.
+                  </span>
+                  <span class="trail-card-hint">Click to return</span>
+                </span>
+              </span>
+            </button>
+          </article>
+        </div>
+
+        <div
+          class="trail-grid"
+          id="trail-panel-blog"
+          role="tabpanel"
+          aria-labelledby="trail-tab-blog"
+          data-testid="panel-blog"
+          hidden
+        >
+          <article class="trail-card" style="--card-i: 0">
+            <button
+              class="trail-card-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-label="Open story: Why This Trail"
+              data-story-title="Why This Trail"
+            >
+              <span class="trail-card-inner">
+                <span
+                  class="trail-card-face trail-card-front"
+                  aria-hidden="false"
+                >
+                  <span class="trail-card-photo">
+                    <img
+                      src="image/hikers.jpg"
+                      alt="Hikers following a ridge trail"
+                      loading="lazy"
+                    />
+                    <span class="trail-play" aria-hidden="true"></span>
+                  </span>
+                  <span class="trail-day"
+                    >Series <span aria-hidden="true">&#8250;</span></span
+                  >
+                  <span class="trail-card-copy">
+                    <span class="trail-card-title">Why This Trail</span>
+                    <span class="trail-card-summary">
+                      The history, people, and purpose that set this journey in
+                      motion.
+                    </span>
+                    <span class="trail-card-hint">Open story</span>
+                  </span>
+                </span>
+                <span
+                  class="trail-card-face trail-card-back"
+                  aria-hidden="true"
+                >
+                  <span class="trail-back-kicker"
+                    >Raw blog &middot; Series</span
+                  >
+                  <span class="trail-card-title">Why This Trail</span>
+                  <span class="trail-back-copy">
+                    A personal reflection on retracing a historic route and
+                    carrying its stories into the present.
+                  </span>
+                  <span class="trail-card-hint">Click to return</span>
+                </span>
+              </span>
+            </button>
+          </article>
+          <article class="trail-card" style="--card-i: 1">
+            <button
+              class="trail-card-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-label="Open story: Honoring 1846"
+              data-story-title="Honoring 1846"
+            >
+              <span class="trail-card-inner">
+                <span
+                  class="trail-card-face trail-card-front"
+                  aria-hidden="false"
+                >
+                  <span class="trail-card-photo">
+                    <img
+                      src="image/wagon.jpg"
+                      alt="Historic pioneer wagon on the trail"
+                      loading="lazy"
+                    />
+                    <span class="trail-play" aria-hidden="true"></span>
+                  </span>
+                  <span class="trail-day"
+                    >Series <span aria-hidden="true">&#8250;</span></span
+                  >
+                  <span class="trail-card-copy">
+                    <span class="trail-card-title">Honoring 1846</span>
+                    <span class="trail-card-summary">
+                      Stories from the pioneer companies who traveled west and
+                      shaped this trail.
+                    </span>
+                    <span class="trail-card-hint">Open story</span>
+                  </span>
+                </span>
+                <span
+                  class="trail-card-face trail-card-back"
+                  aria-hidden="true"
+                >
+                  <span class="trail-back-kicker"
+                    >Raw blog &middot; Series</span
+                  >
+                  <span class="trail-card-title">Honoring 1846</span>
+                  <span class="trail-back-copy">
+                    Remembering the families and companies whose journeys left a
+                    lasting mark across the landscape.
+                  </span>
+                  <span class="trail-card-hint">Click to return</span>
+                </span>
+              </span>
+            </button>
+          </article>
+        </div>
+
+        <a
+          class="btn trail-journal-link"
+          href="#contact"
+          data-testid="read-journal-btn"
+          >Read The Journal</a
+        >
+      </div>
+    </section>
+
+    <!-- SECTION 8 : PURPOSE (3D Converging Gate Doors) -->
+    <section class="sec scroll-sec" id="purpose" data-scroll-sec="purpose">
+      <div class="sec-stage">
+        <span class="pill">Support The Mission</span>
+        <h2>Run with a Purpose. Help Others to the Finish Line.</h2>
+        <p class="sec-sub">
+          As I run my 1,440 miles across 5 states, we are asking you to support
+          the organizations whose trails paved the way.
+        </p>
+        <div class="purpose-grid">
+          <article class="pcard glass-panel pcard-left" data-tilt>
+            <div class="pcard-img-wrap">
+              <img
+                src="image/charity_sup.jpg"
+                alt="Frontier covered wagon near a pioneer building"
+                loading="lazy"
+              />
+            </div>
+            <h3>Sons of Utah Pioneers</h3>
+            <p>
+              Honoring the stories of those who came before — preserving pioneer
+              heritage for the next generation.
+            </p>
+            <a class="btn" href="#contact" data-testid="sup-btn">Learn More</a>
+          </article>
+          <article class="pcard glass-panel pcard-right" data-tilt>
+            <div class="pcard-img-wrap">
+              <img
+                src="image/charity_edu.jpg"
+                alt="Students learning together outdoors"
+                loading="lazy"
+              />
+            </div>
+            <h3>LDS Perpetual Education Fund</h3>
+            <p>
+              Lifting students out of poverty — education loans that open doors
+              and change family trees.
+            </p>
+            <a class="btn" href="#contact" data-testid="edu-btn">Learn More</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 9 : STORE (3D Dual-Plane Depth Parallax Showcase) -->
+    <section class="sec dark scroll-sec" id="store" data-scroll-sec="store">
+      <div class="sec-stage">
+        <div class="wm-band" aria-hidden="true">Take It With You</div>
+        <div class="store">
+          <div class="stx glass-panel">
+            <span class="pill gold">Official Merch</span>
+            <h2>Take the Trail With You</h2>
+            <p>
+              Exclusive merch inspired by the trail. Be one of the first to
+              purchase the latest available gear and apparel.
+            </p>
+            <a class="btn" href="#contact" data-testid="shop-now-btn"
+              >Shop Now</a
+            >
+          </div>
+          <div class="sph">
+            <img
+              class="model"
+              src="image/apparel_hero.jpg"
+              alt="Runner wearing the official orange trail shirt"
+              loading="lazy"
+              data-tilt
+            />
+            <img
+              class="flat"
+              src="image/apparel_flatlay.jpg"
+              alt="Trail apparel flat lay"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 10 : JOIN (3D Portal Depth Zoom) -->
+    <section class="sec scroll-sec" id="join" data-scroll-sec="join">
+      <div class="sec-stage">
+        <div class="join-wrap">
+          <img
+            src="image/hikers.jpg"
+            alt="Group hiking the trail together"
+            loading="lazy"
+          />
+          <div class="jtx">
+            <span class="pill gold">Join the Expedition</span>
+            <h2>Run a Mile. Run a Day. Run With Me.</h2>
+            <p>
+              Register to run with me for 1 mile or the entire state — one of
+              you will have a journey to share.
+            </p>
+            <div class="bt">
+              <a class="btn" href="#contact" data-testid="get-involved-btn"
+                >Get Involved</a
+              >
+              <a class="btn k" href="#contact" data-testid="journey-updates-btn"
+                >Get Journey Updates</a
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER (3D Rising Horizon Deck) -->
+    <footer id="contact" class="scroll-sec" data-scroll-sec="footer">
+      <div class="sec-stage footer-stage">
+        <div class="fgrid glass-panel">
+          <div class="fbrand">
+            <img src="image/bnr_logo.png" alt="Mormon Pioneer Trail logo" />
+            <p>
+              Mormon Pioneer Trail &middot; Fastest Known Time attempt. 1,440
+              miles across Illinois, Iowa, Nebraska, Wyoming and Utah.
+            </p>
+          </div>
+          <div class="fcol">
+            <b>Quick Links</b>
+            <a href="#story">About</a>
+            <a href="#map">Live Tracker</a>
+            <a href="#news">Resources</a>
+            <a href="#ancestors">My Ancestors</a>
+            <a href="#purpose">Charities</a>
+            <a href="#store">Store</a>
+          </div>
+          <div class="fcol">
+            <b>Socials</b>
+            <a href="#social">Facebook</a>
+            <a href="#social">Instagram</a>
+            <a href="#social">YouTube</a>
+          </div>
+          <div class="fcol">
+            <b>Stay With The Journey</b>
+            <p>
+              Get important updates and let me know you want to join in this
+              historic attempt.
+            </p>
+            <form
+              class="nform"
+              onsubmit="
+                event.preventDefault();
+                this.classList.add('sent');
+                this.querySelector('.nmsg').textContent =
+                  'You are on the list. See you on the trail!';
+              "
+            >
+              <input
+                type="email"
+                required
+                placeholder="Email address"
+                aria-label="Email address"
+                data-testid="newsletter-email"
+              />
+              <button class="btn" type="submit" data-testid="newsletter-submit">
+                Subscribe
+              </button>
+              <span class="nmsg" aria-live="polite"></span>
+            </form>
+          </div>
+        </div>
+        <div class="fbot">
+          &copy; 2027 Mormon Pioneer Trail &middot; Fastest Known Time attempt
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="js/lenis.min.js"></script>
+    <script defer src="js/scene3d.js"></script>
+    <script defer src="js/main.js"></script>
+    <div id="root"></div>
   </body>
 </html>
